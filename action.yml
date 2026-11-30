@@ -1,3 +1,4 @@
+---
 name: Data Format Converter Action
 author: Yevhen Fabizhevskyi
 description: |
@@ -64,6 +65,7 @@ runs:
           "${INPUT_TO}" \
           "${INPUT_GITHUB_TOKEN}"
       shell: sh
+
     - name: Collect info
       if: ${{ inputs.from != inputs.to }}
       id: info
@@ -73,12 +75,14 @@ runs:
       run: ./collect-info.sh "${INPUT_FROM}" "${INPUT_TO}"
       shell: sh
       working-directory: ${{ github.action_path }}/src
+
     - name: Define yq binary based on OS
       if: ${{ inputs.from != inputs.to && steps.info.outputs.yq-installed == 'false' }}
       id: define-binary
       run: ./define-yq-binary.sh
       shell: sh
       working-directory: ${{ github.action_path }}/src
+
     - name: Download mikefarah/yq
       if: ${{ inputs.from != inputs.to && steps.info.outputs.yq-installed == 'false' }}
       id: download-binary
@@ -89,6 +93,7 @@ runs:
         fileName: "${{ steps.define-binary.outputs.name }}"
         out-file-path: "${{ steps.info.outputs.bin-dir }}"
         token: "${{ inputs.github-token }}"
+
     - name: Install mikefarah/yq
       if: ${{ inputs.from != inputs.to }}
       id: install-yq
@@ -108,6 +113,7 @@ runs:
         safe_yq_path="$(printf '%s' "${yq_path}" | tr -d '\n\r')"
         echo "yq-path=${safe_yq_path}" >> "$GITHUB_OUTPUT"
       shell: sh
+
     - name: Print yq version
       if: ${{ inputs.from != inputs.to }}
       env:
@@ -115,6 +121,7 @@ runs:
       run: |
         "$YQ_PATH" --version
       shell: sh
+
     - name: Convert
       id: convert
       env:
