@@ -14,7 +14,7 @@ main() {
   if [ "${RUNNER_OS}" != "Windows" ]; then
     chmod +x "${bin_path}/yq"
   fi
-  echo "${bin_path}" >> "$GITHUB_PATH"
+  printf '%s\n' "$(printf '%s' "${bin_path}" | tr -d '\n\r')" >> "$GITHUB_PATH"
   log_info "${binary_name}@${tag_name} has been installed"
 }
 

@@ -1,3 +1,4 @@
+---
 name: "Data Format Converter Action"
 author: Yevhen Fabizhevskyi
 description: "GitHub action that converts YAML / JSON / XML / PROPS data formats interchangeably"
@@ -55,6 +56,7 @@ runs:
           "${INPUT_TO}" \
           "${INPUT_TOKEN}"
       shell: sh
+
     - name: Collect info
       id: info
       env:
@@ -63,12 +65,14 @@ runs:
       run: ./collect-info.sh "${INPUT_FROM}" "${INPUT_TO}"
       shell: sh
       working-directory: ${{ github.action_path }}/src
+
     - name: Detect yq binary based on OS
       if: ${{ inputs.from != inputs.to && steps.info.outputs.yq-installed == 'false' }}
       id: binary
       run: ./detect-yq-binary.sh
       shell: sh
       working-directory: ${{ github.action_path }}/src
+
     - name: Check same from and to
       if: ${{ inputs.from == inputs.to }}
       env:
@@ -76,6 +80,7 @@ runs:
         YQ_TEMP_FILE_PATH: "${{ steps.info.outputs.yq-temp-file-path }}"
       run: cp "${INPUT_INPUT}" "${YQ_TEMP_FILE_PATH}"
       shell: sh
+
     - name: Download mikefarah/yq
       if: ${{ inputs.from != inputs.to && steps.info.outputs.yq-installed == 'false' }}
       id: download-binary
@@ -86,6 +91,7 @@ runs:
         fileName: "${{ steps.binary.outputs.name }}"
         out-file-path: "${{ steps.info.outputs.bin-dir }}"
         token: "${{ inputs.token }}"
+
     - name: Install mikefarah/yq
       if: ${{ inputs.from != inputs.to && steps.info.outputs.yq-installed == 'false' }}
       env:
@@ -99,10 +105,12 @@ runs:
           "${TAG_NAME}"
       shell: sh
       working-directory: ${{ github.action_path }}/src
+
     - name: Print yq version
       if: ${{ inputs.from != inputs.to }}
       run: yq --version
       shell: sh
+
     - name: Convert
       if: ${{ inputs.from != inputs.to }}
       env:
@@ -117,6 +125,7 @@ runs:
           -o "${INPUTS_TO}" \
           > "${YQ_TEMP_FILE_PATH}"
       shell: sh
+
     - name: Save output
       id: result
       uses: chainguard-actions/actions-github-script@2b8beddf2d0d1ba8e353f16cae078671866153e7 # v7
